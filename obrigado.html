@@ -39,18 +39,47 @@ footer a{color:#84939D}
 <div class="glow" aria-hidden="true"></div>
 <div class="box">
 <span class="check"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>
-<p class="eyebrow">INSCRIÇÃO RECEBIDA</p>
-<h1>Obrigado! Recebemos as suas <span>respostas.</span></h1>
-<p>A equipe da Endo Evolution vai conhecer o seu momento clínico e entrar em contato com você em breve para conversar sobre a mentoria.</p>
-<p style="font-size:16px;color:#9AA8B2">Enquanto isso, acompanhe o Prof. Dr. Christian Castillo no Instagram.</p>
+<p class="eyebrow">RESPOSTAS RECEBIDAS</p>
+<h1>Perfeito! Recebi as suas <span>respostas.</span></h1>
+<p>Agora o próximo passo é conversarmos rapidamente para eu entender seus objetivos e te mostrar como funciona a Endo Evolution.</p>
+<p id="ee-aviso" style="font-size:15px;color:#9AA8B2">Abrindo o WhatsApp em instantes…</p>
 <div class="acoes">
-<a class="btn cheio" href="https://www.instagram.com/christian.endoacademy/" target="_blank" rel="noopener" id="ee-insta">Ver o Instagram</a>
-<a class="btn borda" href="/">Voltar ao site</a>
+<a class="btn cheio" href="https://wa.me/5512991588671" id="ee-whats"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Conversar com a equipe</a>
+<a class="btn borda" href="https://www.instagram.com/christian.endoacademy/" target="_blank" rel="noopener" id="ee-insta">Ver o Instagram</a>
 </div>
 </div>
 </main>
-<footer>© 2026 Endo Evolution · <a href="politica-de-privacidade.html">Política de privacidade</a></footer>
+<footer>© 2026 Endo Evolution · <a href="/">Voltar ao site</a> · <a href="politica-de-privacidade.html">Política de privacidade</a></footer>
 
+<script>
+/* ===== WhatsApp com mensagem pronta =====
+   O Tally redireciona para obrigado.html?botao=...#nome=...
+   O nome fica só no "#" e é apagado do endereço ANTES de carregar Pixel/Analytics,
+   para que nenhum dado pessoal vá para a Meta ou para o Google. */
+(function () {
+  var WHATSAPP = '5512991588671';
+  var nome = '';
+  try {
+    var h = new URLSearchParams(location.hash.slice(1));
+    nome = (h.get('nome') || '').replace(/[@{}]/g, '').trim().slice(0, 60);
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  } catch (e) {}
+  var msg = 'Olá, Prof. Christian!' + (nome ? ' Meu nome é ' + nome + '.' : '') +
+            ' Acabei de preencher o formulário do EndoEvolution e gostaria de conversar sobre minha evolução na Endodontia.';
+  var link = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
+  var btn = document.getElementById('ee-whats');
+  btn.href = link;
+  btn.addEventListener('click', function () { if (window.gtag) gtag('event', 'abriu_whatsapp', { local: 'Página de obrigado' }); });
+  /* abre o WhatsApp sozinho depois de 3 s (tempo para o Lead ser registrado); o botão fica como reserva */
+  var jaAbriu = false; try { jaAbriu = sessionStorage.getItem('ee-whats') === '1'; } catch (e) {}
+  if (!jaAbriu) setTimeout(function () {
+    try { sessionStorage.setItem('ee-whats', '1'); } catch (e) {}
+    if (window.gtag) gtag('event', 'abriu_whatsapp', { local: 'Automático' });
+    location.href = link;
+  }, 3000);
+  else document.getElementById('ee-aviso').textContent = 'Se o WhatsApp não abriu, toque no botão abaixo.';
+})();
+</script>
 <script>
 /* ===== Medição desta página — use os MESMOS IDs do index.html ===== */
 var META_PIXEL_ID = '1643805547519784';
