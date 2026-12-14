@@ -70,13 +70,33 @@ footer a{color:#84939D}
   var btn = document.getElementById('ee-whats');
   btn.href = link;
   btn.addEventListener('click', function () { if (window.gtag) gtag('event', 'abriu_whatsapp', { local: 'Página de obrigado' }); });
-  /* abre o WhatsApp sozinho depois de 3 s (tempo para o Lead ser registrado); o botão fica como reserva */
+  /* Abre o WhatsApp sozinho: no mínimo 3 s depois de chegar (tempo de leitura) e só depois que
+     Analytics e Pixel confirmarem o envio da inscrição — com limite de 6 s, para nunca travar.
+     Sem consentimento de cookies não há nada a esperar: abre aos 3 s, como antes. O botão fica como reserva. */
   var jaAbriu = false; try { jaAbriu = sessionStorage.getItem('ee-whats') === '1'; } catch (e) {}
-  if (!jaAbriu) setTimeout(function () {
+  var inicio = Date.now(), MINIMO = 3000, MAXIMO = 6000;
+  function enviosConfirmados() {
+    var E = window.eeEnvio;
+    if (!E) return true;                       /* medição não carregou (sem consentimento) */
+    if (!E.meta) {                             /* Pixel: confirma pelos pedidos já feitos à Meta */
+      try {
+        var n = performance.getEntriesByType('resource').filter(function (r) { return /facebook\.com\/tr/.test(r.name); }).length;
+        if (n >= E.metaPedidos) E.meta = true;
+      } catch (e) {}
+    }
+    return E.ga && E.meta;
+  }
+  function abrir() {
     try { sessionStorage.setItem('ee-whats', '1'); } catch (e) {}
     if (window.gtag) gtag('event', 'abriu_whatsapp', { local: 'Automático' });
     location.href = link;
-  }, 3000);
+  }
+  function tentar() {
+    var t = Date.now() - inicio;
+    if ((t >= MINIMO && enviosConfirmados()) || t >= MAXIMO) abrir();
+    else setTimeout(tentar, 200);
+  }
+  if (!jaAbriu) setTimeout(tentar, 200);
   else document.getElementById('ee-aviso').textContent = 'Se o WhatsApp não abriu, toque no botão abaixo.';
 })();
 </script>
@@ -94,6 +114,8 @@ var GA4_ID        = 'G-7Y37S19XVC';
   var q = new URLSearchParams(location.search);
   var botao = q.get('botao') || '', jaContou = false;
   try { jaContou = sessionStorage.getItem('ee-lead') === '1'; sessionStorage.setItem('ee-lead', '1'); } catch (e) {}
+  /* avisa o WhatsApp (script acima) quando cada ferramenta confirmar o envio */
+  var E = w.eeEnvio = { ga: !GA || jaContou, meta: !PIXEL, metaPedidos: jaContou ? 1 : 2 };
 
   if (GA) {
     var g = d.createElement('script'); g.async = true;
@@ -104,7 +126,11 @@ var GA4_ID        = 'G-7Y37S19XVC';
     w.gtag('js', new Date());
     w.gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
     w.gtag('config', GA);
-    if (!jaContou) w.gtag('event', 'enviou_formulario', { local: botao });
+    if (!jaContou) w.gtag('event', 'enviou_formulario', {
+      local: botao,
+      event_callback: function () { E.ga = true; },   /* o Google confirmou o envio */
+      event_timeout: 5000
+    });
   }
   if (PIXEL) {
     !function (f, b, e, v, n, t, s) {
