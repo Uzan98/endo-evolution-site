@@ -66,9 +66,11 @@ em texto legível.
  video_assistido       Ligou o som do vídeo do professor      progresso: "Ligou o som", "25%"... "100%"
  clicou_instagram      Clicou no Instagram                    local: "Rodapé" ou "Página de obrigado"
 
- No Meta Pixel (quando o ID for colocado): PageView, ViewContent (chegou na
- inscrição), CliqueInscricao, Lead (enviou o formulário), AssistiuVideo,
- CliqueInstagram.
+ No Meta Pixel: PageView, ViewContent (chegou na inscrição), CliqueInscricao,
+ AssistiuVideo, CliqueInstagram.
+ O Lead (enviou o formulário) NÃO sai do código: vem da regra criada no
+ Gerenciador de Eventos da Meta ("Lead quando a URL contém /obrigado").
+ Não apague essa regra sem recolocar o Lead em obrigado.html.
 
  FUNIL PRINCIPAL (o que olhar primeiro):
    visitantes → viu_secao "11. Inscrição" → clicou_inscricao → enviou_formulario

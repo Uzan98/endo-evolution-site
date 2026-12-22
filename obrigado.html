@@ -115,7 +115,7 @@ var GA4_ID        = 'G-7Y37S19XVC';
   var botao = q.get('botao') || '', jaContou = false;
   try { jaContou = sessionStorage.getItem('ee-lead') === '1'; sessionStorage.setItem('ee-lead', '1'); } catch (e) {}
   /* avisa o WhatsApp (script acima) quando cada ferramenta confirmar o envio */
-  var E = w.eeEnvio = { ga: !GA || jaContou, meta: !PIXEL, metaPedidos: jaContou ? 1 : 2 };
+  var E = w.eeEnvio = { ga: !GA || jaContou, meta: !PIXEL, metaPedidos: jaContou ? 1 : 2 };   /* 2 = PageView + Lead da regra da Meta */
 
   if (GA) {
     var g = d.createElement('script'); g.async = true;
@@ -140,7 +140,9 @@ var GA4_ID        = 'G-7Y37S19XVC';
     }(w, d, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     w.fbq('init', PIXEL);
     w.fbq('track', 'PageView');
-    if (!jaContou) w.fbq('track', 'Lead', { content_name: 'Formulário Endo Evolution' });
+    /* O evento Lead NÃO é enviado daqui: ele vem da regra criada no Gerenciador de Eventos da Meta
+       ("Lead quando a URL contém /obrigado"). Ter os dois conta cada inscrição em dobro.
+       Se a regra for apagada lá, recoloque aqui: if (!jaContou) w.fbq('track', 'Lead'); */
   }
   var insta = d.getElementById('ee-insta');
   if (insta) insta.addEventListener('click', function () { if (w.gtag) w.gtag('event', 'clicou_instagram', { local: 'Página de obrigado' }); });
